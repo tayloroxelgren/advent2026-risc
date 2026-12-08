@@ -1,1 +1,4 @@
-day1-dusty-shed.bin
+*.bin
+input.txt
+*.o
+Makefile

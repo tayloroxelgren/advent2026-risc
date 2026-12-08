@@ -1,36 +1,31 @@
-    .data
+# All code in this file was handcoded by me
+# Probably why it sucks
 
-n1: .word 57
-n2: .word 57
-n3: .word 55
-n4: .word 57
-n5: .word 76
-n6: .word 78
-n7: .word 57
-n8: .word 45
-n9: .word 43
-n10: .word 78
-n11: .word 43
-n12: .word 76
-n13: .word 43
-n14: .word 78
-n15: .word 57
-n16: .word 45
-n17: .word 57
-n18: .word 76
-n19: .word 43
-n20: .word 43
-n21: .word 76
+.data
 
-alabel: .word 1
-
+input:
+    .incbin "input.txt"
+input_end:
 
     .text
     .global _start
 _start:
-    lw x1, alabel
-    li x4, 123
-    addloop: 
-        add x3,x3, x1
-        bltu x3,x4,addloop
+    la x2, _stack_top # Sets stackpointer that linker setup
+    call iterateInput
     ebreak
+
+
+
+iterateInput:
+    # counter
+    la t0,input
+    la t6,input_end
+    getinput:
+    addi x2,x2,-4
+    #loads data into reg
+    lb t1,0(t0)
+    sb t1,0(x2)
+    addi t0,t0,1
+    # jumps back
+    blt t0,t6, getinput
+    ret
