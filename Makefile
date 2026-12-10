@@ -1,7 +1,7 @@
 # Builds each RISC-V assembly file (*.s) into a flat binary (*.bin).
 #
 #   make EMU_DIR=...       build every .s file
-#   make run EMU_DIR=...   build PROG (default day1-dusty-shed) and run it in the emulator
+#   make run EMU_DIR=...   build PROG (default day1-dusty-shed), run it, delete its outputs
 #   make clean             delete build outputs
 #
 # Pipeline for each file:
@@ -53,10 +53,14 @@ day1-dusty-shed.o: input.txt
 %.bin: %.elf
 	$(OBJCOPY) -O binary $< $@
 
-# Run the emulator on PROG.bin (abspath lets us cd into the emulator folder)
+# Run the emulator on PROG.bin (abspath lets us cd into the emulator folder),
+# then delete PROG's build outputs, keeping the emulator's exit status
 run: $(PROG).bin
 	$(call require,EMU_DIR)
-	cd $(EMU_DIR) && java core.RiscJive $(abspath $(PROG).bin)
+	cd $(EMU_DIR) && java core.RiscJive $(abspath $(PROG).bin); \
+	status=$$?; \
+	rm -f $(addprefix $(CURDIR)/$(PROG),.o .elf .bin); \
+	exit $$status
 
 clean:
 	rm -f *.o *.elf *.bin
